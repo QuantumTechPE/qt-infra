@@ -91,7 +91,7 @@ services:
 
   # ----------------------------------------------------------------- SonarQube
   sonar-db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: qt-sonar-db
     <<: *restart
     environment:
