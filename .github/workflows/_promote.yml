@@ -176,6 +176,7 @@ jobs:
         env:
           APP: ${{ github.event.repository.name }}-${{ inputs.environment }}
           REVISION: ${{ steps.gitops.outputs.revision }}
+          GH_TOKEN: ${{ steps.app.outputs.token }} # compara revisiones de qt-gitops
         run: bash .qt-infra/.github/scripts/argocd-wait.sh
 
       - name: Rollback GitOps
