@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: quarterly
     open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
@@ -12,9 +12,9 @@ updates:
     commit-message:
       prefix: "build(deps)"
     labels: ["dependencies"]
-    # Todo lo del mes en UN solo PR
+    # Todo lo del trimestre en UN solo PR
     groups:
-      mensual:
+      trimestral:
         patterns: ["*"]
     # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
     ignore:
@@ -28,7 +28,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: monthly
+      interval: quarterly
     open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
@@ -37,9 +37,9 @@ updates:
     commit-message:
       prefix: "build(docker)"
     labels: ["dependencies"]
-    # Todo lo del mes en UN solo PR
+    # Todo lo del trimestre en UN solo PR
     groups:
-      mensual:
+      trimestral:
         patterns: ["*"]
     # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
     ignore:
@@ -49,7 +49,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: quarterly
     open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
@@ -58,9 +58,9 @@ updates:
     commit-message:
       prefix: "ci(deps)"
     labels: ["dependencies"]
-    # Todo lo del mes en UN solo PR
+    # Todo lo del trimestre en UN solo PR
     groups:
-      mensual:
+      trimestral:
         patterns: ["*"]
     # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
     ignore:
