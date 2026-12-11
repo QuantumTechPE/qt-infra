@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
 # Configura SonarQube de forma idempotente:
+#   - migra la base de datos si SonarQube cambió de versión
 #   - reemplaza la contraseña por defecto admin/admin (guardada en Vault)
 #   - crea los proyectos qt-backend y qt-frontend (rama principal: master)
 #   - emite un token de análisis global para CI y lo guarda en Vault
@@ -11,7 +12,13 @@ SONAR="${SONAR_URL:-http://sonarqube:9000}"
 
 info "Esperando SonarQube (el primer arranque tarda 1-3 min)"
 for _ in $(seq 1 120); do
-  [[ "$(curl -s "${SONAR}/api/system/status" | jq -r '.status' 2>/dev/null)" == "UP" ]] && break
+  status="$(curl -s "${SONAR}/api/system/status" | jq -r '.status' 2>/dev/null || true)"
+  [[ "$status" == "UP" ]] && break
+  # Versión nueva de SonarQube: su base se migra una sola vez, en el primer arranque
+  if [[ "$status" == "DB_MIGRATION_NEEDED" ]]; then
+    info "SonarQube cambió de versión: migrando su base de datos"
+    curl -fsS -X POST "${SONAR}/api/system/migrate_db" >/dev/null || true
+  fi
   sleep 5
 done
 [[ "$(curl -s "${SONAR}/api/system/status" | jq -r '.status')" == "UP" ]] || die "SonarQube no está UP"

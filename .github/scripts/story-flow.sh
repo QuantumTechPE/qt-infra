@@ -7,9 +7,9 @@
 #   issue asignado      → rama qt/<n> (sin vincular: ver recreate_branch) → In Progress
 #   issue cerrado por un PR/commit → se reabre (se cierra al ratificar el pase)
 #   "/rechazar <motivo>" en la historia (Pruebas DEV) → Rechazo DEV
-#   PR desde qt/<n>     → la descripción enlaza la historia ("Historia: #N")
 #
-# Los despliegues mueven el resto de carriles (story-board.sh, pase.sh).
+# Los despliegues mueven el resto de carriles (story-board.sh, pase.sh) y el PR
+# desde qt/<n> lo enlaza a su historia pr-story-link.sh (service-governance.yml).
 #
 # Entradas: GH_TOKEN (GitHub App), REPO, PROJECT_OWNER, PROJECT_NUMBER,
 #           GITHUB_EVENT_NAME, GITHUB_EVENT_PATH (los pone GitHub Actions)
@@ -226,26 +226,6 @@ issue_comment() {
   log "#${number} → **Rechazo DEV**"
 }
 
-# ---------------------------------------------------------------- Pull requests
-# El PR desde qt/<n> queda enlazado a su historia (sin cerrarla: la cierra la
-# ratificación en producción).
-pr_event() {
-  local head number body code story
-  [[ "$action" == "opened" || "$action" == "reopened" ]] || return 0
-  head="$(jq -r '.pull_request.head.ref' "$EVENT")"
-  number="$(jq -r '.pull_request.number' "$EVENT")"
-  body="$(jq -r '.pull_request.body // ""' "$EVENT")"
-  code="$(code_from_branch "$head")"
-  [[ -n "$code" ]] || return 0
-  story="$(story_by_code "$REPO" "$code" open | cut -d' ' -f2)"
-  [[ -n "$story" ]] || { log "PR #${number}: no hay historia abierta ${STORY_PREFIX}-${code}."; return 0; }
-  if ! grep -qE "Historia: #${story}\b" <<<"$body"; then
-    gh api -X PATCH "repos/${REPO}/pulls/${number}" \
-      -f body="$(printf 'Historia: #%s · **%s-%s**\n\n%s' "$story" "$STORY_PREFIX" "$code" "$body")" >/dev/null
-    log "PR #${number} enlazado a #${story} (${STORY_PREFIX}-${code})"
-  fi
-}
-
 # ---------------------------------------------------------------- Router
 echo "## Tablero (evento: ${GITHUB_EVENT_NAME}/${action})" >>"$summary"
 case "$GITHUB_EVENT_NAME" in
@@ -256,6 +236,5 @@ case "$GITHUB_EVENT_NAME" in
       closed) issue_closed ;;
     esac ;;
   issue_comment) [[ "$action" == "created" ]] && issue_comment ;;
-  pull_request_target) pr_event ;;
   *) echo "Evento no soportado: ${GITHUB_EVENT_NAME}" ;;
 esac

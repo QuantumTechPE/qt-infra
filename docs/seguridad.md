@@ -31,6 +31,8 @@ Un PR malicioso puede modificar workflows, pero su token OIDC dirá `ref: refs/p
 | Etapa | Control |
 |---|---|
 | Dependencias | Maven `--strict-checksums`; `npm ci` (sha512) y `npm audit signatures` |
+| Actualizaciones | **Dependabot trimestral** (enero, abril, julio y octubre): un PR por ecosistema, solo versiones menores y parches con 7 días de publicadas. Las mayores van con su propia historia. Entre trimestres, Trivy bloquea en DEV los CVE HIGH/CRITICAL que ya tienen corrección |
+| Parches del SO | Las imágenes se construyen **sin caché** (`_image.yml`), para que cada build aplique los parches del día |
 | Herramientas | Versiones fijas verificadas por SHA-256 (gitleaks, helm, kubeconform, kubectl, k3s, actionlint) |
 | Entre jobs | Cada artefacto viaja con su `.sha256` y se verifica antes de empaquetarlo |
 | Imagen | Trivy **antes** de firmar; firma keyless **cosign**; attestations **SLSA** y **SBOM** |

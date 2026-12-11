@@ -158,6 +158,17 @@ $K3sImage = 'rancher/k3s:v1.37.2-k3s1'
 $LocalIngressPorts = @{ dev = '8081'; cert = '8082'; prod = '8083' }
 $LocalApiPorts = @{ dev = '6551'; cert = '6552'; prod = '6553' }
 
+# La plataforma local usa la IP de esta PC (Vault y dominios nip.io). Si el router
+# le asigna otra por DHCP, los clusteres no llegan a Vault y ninguna URL responde.
+function Show-PlatformIpWarning {
+    $hostIp = "$(Get-EnvValue 'PLATFORM_HOST')".Split(',')[0].Trim()
+    if ($hostIp -notmatch '^\d+(\.\d+){3}$') { return }
+    $current = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | ForEach-Object { $_.IPAddress })
+    if ($current -contains $hostIp) { return }
+    Write-Host "AVISO: esta PC ya no tiene la IP $hostIp (PLATFORM_HOST). Los clusteres no llegaran a Vault y las URLs no responderan." -ForegroundColor Yellow
+    Write-Host '       Como recuperarla: documentacion/portales.md, seccion "Si ninguna URL responde".' -ForegroundColor Yellow
+}
+
 # k3d fijado por version y verificado por SHA-256 (platform/.bin, ignorado por git)
 # Enciende un cluster k3d apagado. Tras reiniciar Docker las IPs de los
 # contenedores cambian: el agente k3s guarda la IP vieja del server (que puede
@@ -296,7 +307,7 @@ switch ($Command) {
         Invoke-Native (Get-K3d) cluster stop "qt-$Arg1"
         Write-Ok "Cluster qt-$Arg1 apagado. Para encenderlo: .\qt.ps1 k8s-local-start $Arg1"
     }
-    'k8s-local-start' { Assert-Env $Arg1; Start-LocalCluster "qt-$Arg1" }
+    'k8s-local-start' { Assert-Env $Arg1; Start-LocalCluster "qt-$Arg1"; Show-PlatformIpWarning }
     'k8s-bootstrap' { Assert-Env $Arg1; Initialize-Env; Invoke-Tool k8s-bootstrap.sh $Arg1 }
     'gitops-render' { Initialize-Env; Invoke-Tool gitops-render.sh }
     'xray' {

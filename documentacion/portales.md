@@ -22,6 +22,21 @@ Todos los portales con interfaz web: URL, usuario maestro, dónde está su contr
 
 **Puertos de los clústeres locales:** dev `8081`, cert `8082`, prod `8083`. Un clúster apagado no responde: `.\qt.ps1 k8s-local-start <ambiente>`. Por memoria, conviene tener encendidos solo dos a la vez.
 
+### Si ninguna URL responde
+
+Las URL locales y la conexión de los clústeres con Vault usan la IP de este PC (`PLATFORM_HOST` en `platform/.env`). Si el router le asigna otra por DHCP, dejan de responder Argo CD, Grafana y las aplicaciones, y los despliegues fallan. `.\qt.ps1 k8s-local-start` lo avisa.
+
+**Solución permanente:** en el router, **reserva esa IP** para este PC (*reserva DHCP* o *IP estática por MAC*).
+
+**Solución inmediata:** agrega la IP a la tarjeta de red sin perder la actual, en un PowerShell **como administrador** (cambia `Wi-Fi` por el nombre que muestra `Get-NetAdapter`, y verifica antes con `ping` que nadie más la use):
+
+```powershell
+netsh interface ipv4 set interface "Wi-Fi" dhcpstaticipcoexistence=enabled
+netsh interface ipv4 add address "Wi-Fi" 192.168.18.47 255.255.255.0
+```
+
+Para deshacerlo: `netsh interface ipv4 delete address "Wi-Fi" 192.168.18.47`.
+
 **En los servidores definitivos** las URL cambian a `http://argocd.<dominio>`, `http://grafana.<dominio>` y `http://qt.<dominio>`, sin puerto (80). El dominio de cada ambiente sale de `ingress_domain` en `k8s/provisioning/inventories/<ambiente>/hosts.yml`, o `<IP del primer nodo>.nip.io` si no se define.
 
 ---
