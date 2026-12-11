@@ -8,9 +8,8 @@ updates:
   - package-ecosystem: maven
     directory: /templates/service-quarkus
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
     cooldown:
@@ -18,16 +17,20 @@ updates:
     commit-message:
       prefix: "build(deps)"
     labels: ["dependencies"]
+    # Todo lo del mes en UN solo PR
     groups:
-      quarkus:
-        patterns: ["io.quarkus*"]
+      mensual:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /templates/service-angular
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
     cooldown:
@@ -35,22 +38,24 @@ updates:
     commit-message:
       prefix: "build(deps)"
     labels: ["dependencies"]
+    # Todo lo del mes en UN solo PR
     groups:
-      angular:
-        patterns: ["@angular/*", "@angular-devkit/*"]
-      testing:
-        patterns: ["vitest", "@vitest/*", "jsdom"]
-    # Angular fija el rango de TypeScript (22.x: >=6.0 <6.1). Se actualiza junto con
-    # Angular (ng update), nunca por separado.
+      mensual:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
     ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Angular fija el rango de TypeScript (22.x: >=6.0 <6.1): se actualiza junto
+      # con Angular (ng update), nunca por separado.
       - dependency-name: typescript
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+    open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
     cooldown:
@@ -58,9 +63,14 @@ updates:
     commit-message:
       prefix: "ci(deps)"
     labels: ["dependencies"]
+    # Todo lo del mes en UN solo PR
     groups:
-      actions:
+      mensual:
         patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directories:
@@ -68,8 +78,8 @@ updates:
       - /templates/service-angular
       - /platform/toolbox
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+    open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
     cooldown:
@@ -77,11 +87,20 @@ updates:
     commit-message:
       prefix: "build(docker)"
     labels: ["dependencies"]
+    # Todo lo del mes en UN solo PR
+    groups:
+      mensual:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directory: /platform
     schedule:
       interval: monthly
+    open-pull-requests-limit: 1
     # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
     # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
     cooldown:
@@ -89,3 +108,11 @@ updates:
     commit-message:
       prefix: "build(platform)"
     labels: ["dependencies"]
+    # Todo lo del mes en UN solo PR
+    groups:
+      mensual:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
