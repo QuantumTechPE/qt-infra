@@ -107,6 +107,7 @@ jobs:
         env:
           REVISION: ${{ steps.apply.outputs.revision }}
           SERVICES: ${{ steps.apply.outputs.services }}
+          GH_TOKEN: ${{ steps.app.outputs.token }} # compara revisiones de qt-gitops
         run: |
           for svc in $SERVICES; do
             APP="${svc}-${ENVIRONMENT}" bash .qt-infra/.github/scripts/argocd-wait.sh
