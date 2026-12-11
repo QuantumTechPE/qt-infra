@@ -110,7 +110,7 @@ services:
   sonarqube:
     # SonarQube Community Build + sonarqube-community-branch-plugin (análisis de
     # ramas y Pull Requests, que la edición Community no trae de fábrica).
-    image: mc1arke/sonarqube-with-community-branch-plugin:26.10.0.133078-community
+    image: mc1arke/sonarqube-with-community-branch-plugin:26.11.0.134175-community
     container_name: qt-sonarqube
     <<: *restart
     depends_on:
