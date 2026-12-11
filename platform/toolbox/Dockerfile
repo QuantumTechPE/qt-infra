@@ -3,7 +3,7 @@
 # (kubectl + Helm). En el host solo se necesita Docker.
 FROM hashicorp/vault:2.2.2 AS vault
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 ARG TARGETARCH=amd64
 ARG KUBECTL_VERSION=v1.37.2
