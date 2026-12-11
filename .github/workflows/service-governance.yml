@@ -1,4 +1,4 @@
-# Gobierno de merges: aprobación de un admin → auto-merge.
+# Gobierno de merges: PR enlazado a su historia y aprobación de un admin → auto-merge.
 # Lo llama governance.yml (workflow_run) de cada repo: corre siempre con el
 # código de master, así que un PR no puede alterar esta lógica. Publica el status
 # requerido "governance/admin-approvals" firmado por la GitHub App.
@@ -49,5 +49,8 @@ jobs:
             numbers=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open --json number --jq '.[].number')
           fi
           for n in $numbers; do
+            # El enlace es informativo: si falla, no frena la aprobación ni el merge
+            PR_NUMBER="$n" bash .qt-infra/.github/scripts/pr-story-link.sh ||
+              echo "::warning::No se pudo enlazar el PR #${n} a su historia."
             PR_NUMBER="$n" bash .qt-infra/.github/scripts/admin-approvals.sh
           done

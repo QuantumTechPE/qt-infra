@@ -16,7 +16,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 
-fetch() { curl -fsSLO --retry 3 "$1"; }
+# GitHub responde a veces 403 o 5xx al descargar releases: se reintenta cualquier error
+fetch() { curl -fsSLO --retry 5 --retry-all-errors "$1"; }
 
 for tool in "$@"; do
   case "$tool" in

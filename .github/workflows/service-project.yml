@@ -1,7 +1,8 @@
-# Historia de usuario ↔ tablero de la organización ↔ rama/PR.
-# Lo llama project.yml (issues + pull_request_target) de cada repo.
+# Historia de usuario ↔ tablero de la organización ↔ rama.
+# Lo llama project.yml (issues + issue_comment) de cada repo.
 #   Historia creada → código QT-<n> + Backlog · asignada → rama qt/<n> + In Progress
-#   "/rechazar" en pruebas DEV → Rechazo DEV · PR desde qt/<n> → enlazado a la historia
+#   "/rechazar" en pruebas DEV → Rechazo DEV
+#   (el PR desde qt/<n> lo enlaza a su historia service-governance.yml)
 #   (los despliegues y el pase mueven el resto de carriles)
 name: service-project
 
