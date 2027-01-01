@@ -1,7 +1,7 @@
 # Contenedor de utilidades de la plataforma: bootstrap de Vault/SonarQube/
 # Dependency-Track, aprovisionamiento de k3s (Ansible) y bootstrap de clústeres
 # (kubectl + Helm). En el host solo se necesita Docker.
-FROM hashicorp/vault:2.2.2 AS vault
+FROM hashicorp/vault:2.2.3 AS vault
 
 FROM alpine:3.25
 
